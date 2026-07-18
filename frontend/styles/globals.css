@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { @apply bg-primary text-white; }
+.btn-primary { @apply bg-accent text-primary px-4 py-2 rounded font-bold; }
+.card { @apply bg-secondary rounded border border-slate-700 p-4; }

@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Character {
+  id              String   @id @default(cuid())
+  name            String
+  description     String   @db.Text
+  imageUrl        String
+  style           String   @default("noir-comic")
+  moodModifier    String   @default("cinematic-lighting")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  panelCharacters PanelCharacter[]
+
+  @@index([createdAt])
+}
+
+model Comic {
+  id              String    @id @default(cuid())
+  title           String
+  description     String?   @db.Text
+  coverImageUrl   String?
+  baseStyle       String    @default("noir-comic")
+  moodModifier    String    @default("cinematic-lighting")
+  category        String    @default("sci-fi")
+  status          String    @default("draft")
+  ageRating       Int       @default(13)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  pages           Page[]
+  metadata        ComicMetadata?
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Page {
+  id              String   @id @default(cuid())
+  comicId         String
+  pageNumber      Int
+  title           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  comic           Comic    @relation(fields: [comicId], references: [id], onDelete: Cascade)
+  panels          Panel[]
+
+  @@unique([comicId, pageNumber])
+  @@index([comicId])
+}
+
+model Panel {
+  id                  String   @id @default(cuid())
+  pageId              String
+  panelNumber         Int
+  sceneDescription    String   @db.Text
+  narrativeText       String?  @db.Text
+  dialogue            String?  @db.Text
+  imageUrl            String
+  style               String   @default("noir-comic")
+  moodModifier        String   @default("cinematic-lighting")
+  aiPromptUsed        String   @db.Text
+  generationTime      Int?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  page                Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  characters          PanelCharacter[]
+
+  @@unique([pageId, panelNumber])
+  @@index([pageId])
+}
+
+model PanelCharacter {
+  id              String   @id @default(cuid())
+  panelId         String
+  characterId     String
+  position        String?
+
+  panel           Panel    @relation(fields: [panelId], references: [id], onDelete: Cascade)
+  character       Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@unique([panelId, characterId])
+  @@index([panelId])
+  @@index([characterId])
+}
+
+model ComicMetadata {
+  id                  String   @id @default(cuid())
+  comicId             String   @unique
+  viewCount           Int      @default(0)
+  rating              Float    @default(0)
+  commentCount        Int      @default(0)
+  isPublished         Boolean  @default(false)
+  downloadProtection  Boolean  @default(true)
+  publishedDate       DateTime?
+  updatedAt           DateTime @updatedAt
+
+  comic               Comic    @relation(fields: [comicId], references: [id], onDelete: Cascade)
+
+  @@index([comicId])
+}
